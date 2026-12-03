@@ -166,14 +166,11 @@ module.exports = grammar({
       choice(
         $.meta_object,
         $.meta_array,
-        $.meta_string,
+        $.string_literal,
         $.meta_number,
         $.boolean_literal,
         $.null_literal,
       ),
-
-    meta_string: ($) =>
-      choice($.single_quoted_string, $.double_quoted_string, $.multi_line_string),
 
     meta_number: (_) =>
       token(
@@ -455,7 +452,7 @@ module.exports = grammar({
       ),
 
     string_literal: ($) =>
-      choice($.single_quoted_string, $.double_quoted_string),
+      choice($.single_quoted_string, $.double_quoted_string, $.multi_line_string),
 
     single_quoted_string: ($) =>
       seq(

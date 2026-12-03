@@ -753,29 +753,6 @@
     }
   },
   {
-    "type": "meta_string",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "double_quoted_string",
-          "named": true
-        },
-        {
-          "type": "multi_line_string",
-          "named": true
-        },
-        {
-          "type": "single_quoted_string",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "meta_value",
     "named": true,
     "fields": {},
@@ -800,11 +777,11 @@
           "named": true
         },
         {
-          "type": "meta_string",
+          "type": "null_literal",
           "named": true
         },
         {
-          "type": "null_literal",
+          "type": "string_literal",
           "named": true
         }
       ]
@@ -1191,6 +1168,10 @@
       "types": [
         {
           "type": "double_quoted_string",
+          "named": true
+        },
+        {
+          "type": "multi_line_string",
           "named": true
         },
         {

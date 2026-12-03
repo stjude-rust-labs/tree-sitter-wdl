@@ -704,7 +704,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "meta_string"
+          "name": "string_literal"
         },
         {
           "type": "SYMBOL",
@@ -717,23 +717,6 @@
         {
           "type": "SYMBOL",
           "name": "null_literal"
-        }
-      ]
-    },
-    "meta_string": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "single_quoted_string"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "double_quoted_string"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "multi_line_string"
         }
       ]
     },
@@ -2224,6 +2207,10 @@
         {
           "type": "SYMBOL",
           "name": "double_quoted_string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "multi_line_string"
         }
       ]
     },
