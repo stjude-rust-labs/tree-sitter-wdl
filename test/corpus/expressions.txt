@@ -384,3 +384,45 @@ task t {
                     (identifier)))))))))
     (command_block
       (command_block_heredoc))))
+
+================================================================================
+Multiline strings
+================================================================================
+
+version 1.2
+
+task t {
+    String x = <<<
+        Hello, my name is ~{name}. I am ${age} years old
+    >>>
+    command <<<>>>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (string_placeholder
+                (expression
+                  (primary_expression
+                    (identifier))))
+              (multi_line_string_text)
+              (string_placeholder
+                (expression
+                  (primary_expression
+                    (identifier))))
+              (multi_line_string_text))))))
+    (command_block
+      (command_block_heredoc))))
