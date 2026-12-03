@@ -114,11 +114,17 @@ module.exports = grammar({
 
     // Blocks
 
+    validation_block: ($) =>
+        seq("validation", "{", optional(commaSep1($.validation_clause)), optional(","), "}"),
+
+    validation_clause: ($) =>
+        seq($.expression, ":", $.string_literal),
+
     input_block: ($) =>
-      seq("input", "{", repeat($.declaration), "}"),
+      seq("input", "{", repeat(choice($.declaration, $.validation_block)), "}"),
 
     output_block: ($) =>
-      seq("output", "{", repeat($.bound_declaration), "}"),
+      seq("output", "{", repeat(choice($.bound_declaration, $.validation_block)), "}"),
 
     command_block: ($) =>
       choice($.command_block_curly, $.command_block_heredoc),
