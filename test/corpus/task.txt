@@ -147,7 +147,7 @@ task documented {
       (meta_attribute
         (identifier)
         (meta_value
-          (meta_string
+          (string_literal
             (double_quoted_string
               (string_text_double)))))
       (meta_attribute
@@ -155,11 +155,11 @@ task documented {
         (meta_value
           (meta_array
             (meta_value
-              (meta_string
+              (string_literal
                 (double_quoted_string
                   (string_text_double))))
             (meta_value
-              (meta_string
+              (string_literal
                 (double_quoted_string
                   (string_text_double))))))))
     (parameter_meta_block
@@ -170,7 +170,7 @@ task documented {
             (meta_attribute
               (identifier)
               (meta_value
-                (meta_string
+                (string_literal
                   (double_quoted_string
                     (string_text_double)))))))))
     (input_block

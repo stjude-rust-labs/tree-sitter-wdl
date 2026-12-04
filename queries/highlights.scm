@@ -15,6 +15,7 @@
   "hints"
   "meta"
   "parameter_meta"
+  "validation"
 ] @keyword
 
 [
@@ -32,6 +33,7 @@
   "after"
   "object"
   "env"
+  "from"
 ] @keyword
 
 ; Types
@@ -190,6 +192,15 @@
 
 (import_alias
   (identifier) @function . "as" (identifier) @function)
+
+(import_member
+  (identifier) @function)
+
+(symbolic_path
+  (identifier) @namespace)
+
+(symbolic_path
+  "/" @punctuation.delimiter)
 
 ; Struct literal
 
