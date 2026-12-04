@@ -1,19 +1,12 @@
 ==========================================
-Placeholder options and bash expansions in heredoc commands
+Placeholder options
 ==========================================
 
 version 1.0
 
 task t {
-  input {
-    Array[String] x
-    String? y
-    Boolean b
-  }
   command <<<
     tool ~{sep=" " x} ~{true="--yes" false="--no" b} ~{default="none" y}
-    echo ${y:-d} ${x%.gz} ${#arr[@]} $HOME
-    echo "\>>>"
     echo ~{sep(" ", x)} ~{sep}
   >>>
   String s = "a ~{sep=',' x} b"
@@ -26,21 +19,6 @@ task t {
     (version_identifier))
   (task
     (identifier)
-    (input_block
-      (declaration
-        (type
-          (array_type
-            (type
-              (primitive_type))))
-        (identifier))
-      (declaration
-        (type
-          (primitive_type))
-        (identifier))
-      (declaration
-        (type
-          (primitive_type))
-        (identifier)))
     (command_block
       (command_block_heredoc
         (command_text_heredoc)
@@ -73,8 +51,6 @@ task t {
           (expression
             (primary_expression
               (identifier))))
-        (command_text_heredoc)
-        (command_text_heredoc)
         (command_text_heredoc)
         (placeholder
           (expression
@@ -110,6 +86,31 @@ task t {
                   (primary_expression
                     (identifier))))
               (string_text_double))))))))
+
+==========================================
+Bash expansions in heredoc commands
+==========================================
+
+version 1.0
+
+task t {
+  command <<<
+    echo ${y:-d} ${x%.gz} ${#arr[@]} $HOME
+    echo "\>>>"
+  >>>
+}
+
+---
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (command_block
+      (command_block_heredoc
+        (command_text_heredoc)
+        (command_text_heredoc)))))
 
 ==========================================
 Placeholder options in brace commands
