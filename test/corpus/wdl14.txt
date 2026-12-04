@@ -1,0 +1,121 @@
+================================================================================
+Validation blocks
+================================================================================
+
+version 1.4
+
+task foo {
+    input {
+        Boolean is_foo
+
+        validation {
+            is_foo: "`is_foo` must be true"
+        }
+    }
+
+    output {
+        validation {
+            is_foo: "`is_foo` must be true",
+            i < 1: '`i` must be < 1'
+        }
+
+        Boolean is_foo = is_foo
+        Int i = 0
+    }
+}
+
+workflow bar {
+    input {
+        Boolean is_bar = false
+
+        validation {
+            is_foo: <<<`is_foo` must be true>>>
+        }
+
+        Int i
+    }
+
+    output {
+        validation {}
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (input_block
+      (declaration
+        (type
+          (primitive_type))
+        (identifier))
+      (validation_block
+        (validation_clause
+          (expression
+            (primary_expression
+              (identifier)))
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (output_block
+      (validation_block
+        (validation_clause
+          (expression
+            (primary_expression
+              (identifier)))
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))
+        (validation_clause
+          (expression
+            (comparison_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (integer_literal)))))
+          (string_literal
+            (single_quoted_string
+              (string_text_single)))))
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (primary_expression
+            (identifier))))
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (primary_expression
+            (integer_literal))))))
+  (workflow
+    (identifier)
+    (input_block
+      (declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (primary_expression
+            (boolean_literal))))
+      (validation_block
+        (validation_clause
+          (expression
+            (primary_expression
+              (identifier)))
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)))))
+      (declaration
+        (type
+          (primitive_type))
+        (identifier)))
+    (output_block
+      (validation_block))))
