@@ -1,4 +1,114 @@
 ================================================================================
+Import forms
+================================================================================
+
+version 1.4
+
+import "csvkit.wdl"
+import openwdl/csvkit
+import csvkit
+
+import "csvkit.wdl" alias CsvConfig as CsvkitConfig
+
+import "csvkit.wdl" as csv
+import openwdl/csvkit as csv
+
+import * from "csvkit.wdl"
+import * from openwdl/csvkit
+
+import { CsvSort } from "csvkit.wdl"
+import { CsvSort } from openwdl/csvkit
+
+import { CsvSort as MySort, CsvSortStable } from "csvkit.wdl"
+import { CsvSort as MySort, } from "csvkit.wdl"
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (import
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double)))))
+  (import
+    (import_source
+      (symbolic_path
+        (identifier)
+        (identifier))))
+  (import
+    (import_source
+      (symbolic_path
+        (identifier))))
+  (import
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))
+    (import_alias
+      (identifier)
+      (identifier)))
+  (import
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))
+    (identifier))
+  (import
+    (import_source
+      (symbolic_path
+        (identifier)
+        (identifier)))
+    (identifier))
+  (import
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double)))))
+  (import
+    (import_source
+      (symbolic_path
+        (identifier)
+        (identifier))))
+  (import
+    (import_members
+      (import_member
+        (identifier)))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double)))))
+  (import
+    (import_members
+      (import_member
+        (identifier)))
+    (import_source
+      (symbolic_path
+        (identifier)
+        (identifier))))
+  (import
+    (import_members
+      (import_member
+        (identifier)
+        (identifier))
+      (import_member
+        (identifier)))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double)))))
+  (import
+    (import_members
+      (import_member
+        (identifier)
+        (identifier)))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))))
+
+================================================================================
 Validation blocks
 ================================================================================
 

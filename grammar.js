@@ -37,12 +37,71 @@ module.exports = grammar({
     import: ($) =>
       seq(
         "import",
-        $.string_literal,
+        choice(
+          $._import_form1,
+          $._import_form2,
+          $._import_form3,
+        ),
+      ),
+
+    _import_form1: ($) =>
+      seq(
+        $.import_source,
         optional(seq("as", $.identifier)),
         repeat($.import_alias),
       ),
 
     import_alias: ($) => seq("alias", $.identifier, "as", $.identifier),
+
+    _import_form2: ($) =>
+      seq(
+        "*",
+        "from",
+        $.import_source,
+      ),
+
+    _import_form3: ($) =>
+      seq(
+        $.import_members,
+        "from",
+        $.import_source,
+      ),
+
+    import_members: ($) =>
+      seq(
+        "{",
+        sep1($.import_member, ","),
+        optional(","),
+        "}",
+      ),
+
+    import_member: ($) =>
+      seq(
+        $.identifier,
+        optional(
+          seq(
+            "as",
+            $.identifier,
+          ),
+        ),
+      ),
+
+    import_source: ($) =>
+      choice(
+        $.string_literal,
+        $.symbolic_path,
+      ),
+
+    symbolic_path: ($) =>
+      seq(
+        $.identifier,
+        repeat(
+          seq(
+            token.immediate("/"),
+            alias(token.immediate(/[a-zA-Z][a-zA-Z0-9_]*/), $.identifier),
+          ),
+        ),
+      ),
 
     // Struct
 
@@ -115,7 +174,7 @@ module.exports = grammar({
     // Blocks
 
     validation_block: ($) =>
-        seq("validation", "{", optional(commaSep1($.validation_clause)), optional(","), "}"),
+        seq("validation", "{", optional(sep1($.validation_clause, ",")), optional(","), "}"),
 
     validation_clause: ($) =>
         seq($.expression, ":", $.string_literal),
@@ -286,14 +345,14 @@ module.exports = grammar({
         optional(
           choice(
             $.call_inputs,
-            seq(commaSep1($.call_input), optional(",")),
+            seq(sep1($.call_input, ","), optional(",")),
           ),
         ),
         "}",
       ),
 
     call_inputs: ($) =>
-      seq("input", ":", commaSep1($.call_input), optional(",")),
+      seq("input", ":", sep1($.call_input, ","), optional(",")),
 
     call_input: ($) =>
       seq($.identifier, optional(seq("=", $.expression))),
@@ -399,7 +458,7 @@ module.exports = grammar({
     apply_expression: ($) =>
       prec(
         PREC.CALL,
-        seq($.identifier, "(", optional(commaSep1($.expression)), ")"),
+        seq($.identifier, "(", optional(sep1($.expression, ",")), ")"),
       ),
 
     member_expression: ($) =>
@@ -502,7 +561,7 @@ module.exports = grammar({
       ),
 
     array_literal: ($) =>
-      seq("[", optional(commaSep1($.expression)), optional(","), "]"),
+      seq("[", optional(sep1($.expression, ",")), optional(","), "]"),
 
     map_literal: ($) =>
       seq(
@@ -551,6 +610,6 @@ module.exports = grammar({
   },
 });
 
-function commaSep1(rule) {
-  return seq(rule, repeat(seq(",", rule)));
+function sep1(rule, sep) {
+  return seq(rule, repeat(seq(sep, rule)));
 }

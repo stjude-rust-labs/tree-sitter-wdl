@@ -573,7 +573,11 @@
           "named": true
         },
         {
-          "type": "string_literal",
+          "type": "import_members",
+          "named": true
+        },
+        {
+          "type": "import_source",
           "named": true
         }
       ]
@@ -589,6 +593,55 @@
       "types": [
         {
           "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_member",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_members",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "import_member",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_source",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "symbolic_path",
           "named": true
         }
       ]
@@ -1243,6 +1296,21 @@
     }
   },
   {
+    "type": "symbolic_path",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "task",
     "named": true,
     "fields": {},
@@ -1673,6 +1741,10 @@
   {
     "type": "float_literal",
     "named": true
+  },
+  {
+    "type": "from",
+    "named": false
   },
   {
     "type": "hints",
