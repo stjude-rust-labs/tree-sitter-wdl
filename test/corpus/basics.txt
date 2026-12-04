@@ -39,9 +39,10 @@ import "tasks.wdl"
   (version
     (version_identifier))
   (import
-    (string_literal
-      (double_quoted_string
-        (string_text_double)))))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))))
 
 ================================================================================
 Import with alias
@@ -57,9 +58,10 @@ import "tasks.wdl" as t
   (version
     (version_identifier))
   (import
-    (string_literal
-      (double_quoted_string
-        (string_text_double)))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))
     (identifier)))
 
 ================================================================================
@@ -76,9 +78,10 @@ import "tasks.wdl" alias MyStruct as RenamedStruct
   (version
     (version_identifier))
   (import
-    (string_literal
-      (double_quoted_string
-        (string_text_double)))
+    (import_source
+      (string_literal
+        (double_quoted_string
+          (string_text_double))))
     (import_alias
       (identifier)
       (identifier))))
