@@ -246,3 +246,249 @@ task samtools {
             (string_literal
               (double_quoted_string
                 (string_text_double)))))))))
+
+================================================================================
+Task hints with scoped literals
+================================================================================
+
+version 1.2
+
+task t {
+    command <<<>>>
+
+    hints {
+        max_cpu: 24
+        max_memory: "~{mem} GB"
+        short_task: n > 1
+        inputs: input {
+            foo: hints {
+                localization_optional: true
+            },
+            person.name: hints { min_length: 3 },
+        }
+        outputs: output {
+            experience: hints { max_length: 5 }
+        }
+        aws: hints {
+            instance_type: "p5.48xlarge",
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (command_block
+      (command_block_heredoc))
+    (hints_block
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (integer_literal))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (string_literal
+              (double_quoted_string
+                (string_placeholder
+                  (expression
+                    (primary_expression
+                      (identifier))))
+                (string_text_double))))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (comparison_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (primary_expression
+                (integer_literal))))))
+      (hints_attribute
+        (identifier)
+        (input_literal
+          (hints_literal_field
+            (qualified_identifier
+              (identifier))
+            (hints_literal
+              (object_field
+                (identifier)
+                (expression
+                  (primary_expression
+                    (boolean_literal))))))
+          (hints_literal_field
+            (qualified_identifier
+              (identifier)
+              (identifier))
+            (hints_literal
+              (object_field
+                (identifier)
+                (expression
+                  (primary_expression
+                    (integer_literal))))))))
+      (hints_attribute
+        (identifier)
+        (output_literal
+          (hints_literal_field
+            (qualified_identifier
+              (identifier))
+            (hints_literal
+              (object_field
+                (identifier)
+                (expression
+                  (primary_expression
+                    (integer_literal))))))))
+      (hints_attribute
+        (identifier)
+        (hints_literal
+          (object_field
+            (identifier)
+            (expression
+              (primary_expression
+                (string_literal
+                  (double_quoted_string
+                    (string_text_double)))))))))))
+
+================================================================================
+Keywords as keys and member names
+================================================================================
+
+version 1.4
+
+task t {
+    command <<<>>>
+
+    runtime {
+        input: 1
+    }
+
+    requirements {
+        if: 1
+    }
+
+    hints {
+        import: true
+    }
+
+    meta {
+        version: 1
+        input: { output: true }
+    }
+
+    parameter_meta {
+        command: "c"
+    }
+
+    output {
+        String a = task.meta.import
+        Int b = o.from
+        Object c = object { import: 1, if: 2 }
+        Int d = task.attempt
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (command_block
+      (command_block_heredoc))
+    (runtime_block
+      (runtime_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (integer_literal)))))
+    (requirements_block
+      (runtime_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (integer_literal)))))
+    (hints_block
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (boolean_literal)))))
+    (meta_block
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_object
+            (meta_attribute
+              (identifier)
+              (meta_value
+                (boolean_literal)))))))
+    (parameter_meta_block
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (output_block
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier)))
+            (identifier))))
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier))))
+      (bound_declaration
+        (type
+          (object_type))
+        (identifier)
+        (expression
+          (primary_expression
+            (object_literal
+              (object_field
+                (identifier)
+                (expression
+                  (primary_expression
+                    (integer_literal))))
+              (object_field
+                (identifier)
+                (expression
+                  (primary_expression
+                    (integer_literal))))))))
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier)))))))

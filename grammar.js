@@ -6,10 +6,11 @@ const PREC = {
   COMPARE: 3,
   ADD: 4,
   MUL: 5,
-  UNARY: 6,
-  CALL: 7,
-  MEMBER: 8,
-  INDEX: 9,
+  EXP: 6,
+  UNARY: 7,
+  CALL: 8,
+  MEMBER: 9,
+  INDEX: 10,
 };
 
 module.exports = grammar({
@@ -30,7 +31,9 @@ module.exports = grammar({
 
     version_identifier: (_) => /[0-9]+\.[0-9]+/,
 
-    comment: (_) => token(seq("#", /.*/)),
+    // Comments have a lower precedence than string text so that a `#` inside a
+    // string literal (e.g., `"#FF0000"`) is not lexed as a comment.
+    comment: (_) => token(prec(-2, seq("#", /.*/))),
 
     // Imports
 
@@ -110,7 +113,7 @@ module.exports = grammar({
         "struct",
         $.identifier,
         "{",
-        repeat($.declaration),
+        repeat(choice($.declaration, $.meta_block, $.parameter_meta_block)),
         "}",
       ),
 
@@ -194,11 +197,13 @@ module.exports = grammar({
     command_block_heredoc: ($) =>
       seq("command", "<<<", repeat(choice($.command_text_heredoc, alias($.heredoc_placeholder, $.placeholder))), ">>>"),
 
+    // Command text has a lower precedence than comments, so a `#` in a command
+    // section is still lexed as a comment.
     command_text_curly: (_) =>
-      token(prec(-1, /[^~$}]+|[~$][^{]|[~$]/)),
+      token(prec(-3, /[^~$}]+|[~$][^{]|[~$]/)),
 
     command_text_heredoc: (_) =>
-      token(prec(-1, /([^~><\\]|\\(.|\n))+|~[^{]|~|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
+      token(prec(-3, /([^~><\\]|\\(.|\n))+|~[^{]|~|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
 
     placeholder: ($) =>
       seq(choice("~{", "${"), repeat($.placeholder_option), $.expression, "}"),
@@ -228,8 +233,50 @@ module.exports = grammar({
 
     hints_attribute: ($) =>
       choice(
-        $.meta_attribute,
+        seq(
+          $.identifier,
+          ":",
+          choice(
+            $.expression,
+            $.hints_literal,
+            $.input_literal,
+            $.output_literal,
+          ),
+        ),
         seq($.identifier, "{", repeat($.meta_attribute), "}"),
+      ),
+
+    // Hints-scoped literals (WDL 1.2): `hints { ... }`, `input { ... }`, and
+    // `output { ... }`. Keys of `input` and `output` literals may be dotted.
+    hints_literal: ($) =>
+      seq(
+        "hints",
+        "{",
+        optional(seq(sep1($.object_field, ","), optional(","))),
+        "}",
+      ),
+
+    input_literal: ($) =>
+      seq(
+        "input",
+        "{",
+        optional(seq(sep1($.hints_literal_field, ","), optional(","))),
+        "}",
+      ),
+
+    output_literal: ($) =>
+      seq(
+        "output",
+        "{",
+        optional(seq(sep1($.hints_literal_field, ","), optional(","))),
+        "}",
+      ),
+
+    hints_literal_field: ($) =>
+      seq(
+        $.qualified_identifier,
+        ":",
+        choice($.expression, $.hints_literal),
       ),
 
     meta_block: ($) =>
@@ -301,7 +348,7 @@ module.exports = grammar({
       ),
 
     multi_line_string_text: (_) =>
-      token(prec(-1, /[^\\~$><]+|[~$][^{]|[~$]|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
+      token(prec(-1, /[^\\~$><]+|[~$]|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
 
     // Declarations
 
@@ -430,6 +477,7 @@ module.exports = grammar({
         $.comparison_expression,
         $.addition_expression,
         $.multiplication_expression,
+        $.exponentiation_expression,
         $.unary_expression,
         $.apply_expression,
         $.member_expression,
@@ -458,6 +506,9 @@ module.exports = grammar({
 
     addition_expression: ($) =>
       prec.left(PREC.ADD, seq($.expression, choice("+", "-"), $.expression)),
+
+    exponentiation_expression: ($) =>
+      prec.left(PREC.EXP, seq($.expression, "**", $.expression)),
 
     multiplication_expression: ($) =>
       prec.left(
@@ -551,10 +602,10 @@ module.exports = grammar({
       ),
 
     string_text_single: (_) =>
-      token(prec(-1, /[^'\\~$]+|[~$][^{]|[~$]/)),
+      token(prec(-1, /[^'\\~$]+|[~$]/)),
 
     string_text_double: (_) =>
-      token(prec(-1, /[^"\\~$]+|[~$][^{]|[~$]/)),
+      token(prec(-1, /[^"\\~$]+|[~$]/)),
 
     string_placeholder: ($) =>
       seq(choice("~{", "${"), repeat($.placeholder_option), $.expression, "}"),
@@ -569,6 +620,7 @@ module.exports = grammar({
             /x[0-9a-fA-F]{2}/,
             /u[0-9a-fA-F]{4}/,
             /U[0-9a-fA-F]{8}/,
+            /\r?\n/,
           ),
         ),
       ),

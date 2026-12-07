@@ -105,6 +105,7 @@
   "+"
   "-"
   "*"
+  "**"
   "/"
   "%"
   "||"
@@ -161,6 +162,13 @@
 
 (runtime_attribute
   (identifier) @property)
+
+(hints_attribute
+  (identifier) @property)
+
+(hints_literal_field
+  (qualified_identifier
+    (identifier) @property))
 
 ; Call
 

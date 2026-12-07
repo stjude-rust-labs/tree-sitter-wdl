@@ -192,3 +192,57 @@ workflow w {
       (qualified_identifier
         (identifier)
         (identifier)))))
+
+================================================================================
+Workflow hints
+================================================================================
+
+version 1.2
+
+workflow w {
+    hints {
+        allow_nested_inputs: true
+        params: { a: [1, 2], b: -1.5 }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (hints_block
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (boolean_literal))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (map_literal
+              (map_entry
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (array_literal
+                      (expression
+                        (primary_expression
+                          (integer_literal)))
+                      (expression
+                        (primary_expression
+                          (integer_literal)))))))
+              (map_entry
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (unary_expression
+                    (expression
+                      (primary_expression
+                        (float_literal)))))))))))))

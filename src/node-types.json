@@ -464,6 +464,21 @@
     }
   },
   {
+    "type": "exponentiation_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "expression",
     "named": true,
     "fields": {},
@@ -489,6 +504,10 @@
         },
         {
           "type": "equality_expression",
+          "named": true
+        },
+        {
+          "type": "exponentiation_expression",
           "named": true
         },
         {
@@ -531,11 +550,27 @@
       "required": true,
       "types": [
         {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "hints_literal",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
         {
+          "type": "input_literal",
+          "named": true
+        },
+        {
           "type": "meta_attribute",
+          "named": true
+        },
+        {
+          "type": "output_literal",
           "named": true
         }
       ]
@@ -551,6 +586,44 @@
       "types": [
         {
           "type": "hints_attribute",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "hints_literal",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "object_field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "hints_literal_field",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "hints_literal",
+          "named": true
+        },
+        {
+          "type": "qualified_identifier",
           "named": true
         }
       ]
@@ -676,6 +749,21 @@
         },
         {
           "type": "validation_block",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "input_literal",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "hints_literal_field",
           "named": true
         }
       ]
@@ -945,6 +1033,21 @@
         },
         {
           "type": "validation_block",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "output_literal",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "hints_literal_field",
           "named": true
         }
       ]
@@ -1314,6 +1417,14 @@
         {
           "type": "identifier",
           "named": true
+        },
+        {
+          "type": "meta_block",
+          "named": true
+        },
+        {
+          "type": "parameter_meta_block",
+          "named": true
         }
       ]
     }
@@ -1621,6 +1732,10 @@
   },
   {
     "type": "*",
+    "named": false
+  },
+  {
+    "type": "**",
     "named": false
   },
   {

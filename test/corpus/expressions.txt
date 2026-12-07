@@ -426,3 +426,256 @@ task t {
               (multi_line_string_text))))))
     (command_block
       (command_block_heredoc))))
+
+================================================================================
+Strings containing comment and placeholder sigils
+================================================================================
+
+version 1.2
+
+task t {
+    String a = "#FF0000" # a real comment
+    String b = '#abc'
+    String c = <<<#abc>>>
+    String d = "late$"
+    String e = 'tilde~'
+    String f = <<<cost $>>>
+    String g = "~~{x}"
+
+    command <<<>>>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (comment)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (single_quoted_string
+              (string_text_single))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_text_double)
+              (string_text_double))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (single_quoted_string
+              (string_text_single)
+              (string_text_single))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (multi_line_string_text))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_text_double)
+              (string_placeholder
+                (expression
+                  (primary_expression
+                    (identifier)))))))))
+    (command_block
+      (command_block_heredoc))))
+
+================================================================================
+Line continuation in multi-line strings
+================================================================================
+
+version 1.2
+
+task t {
+    String a = <<<
+        hello  \
+            world
+    >>>
+    String b = <<<
+        hello \\
+          world
+    >>>
+
+    command <<<>>>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (escape_sequence)
+              (multi_line_string_text))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (escape_sequence)
+              (multi_line_string_text))))))
+    (command_block
+      (command_block_heredoc))))
+
+================================================================================
+Exponentiation
+================================================================================
+
+version 1.2
+
+task t {
+    Int a = 2 ** 3
+    Int b = a ** b ** c
+    Int c = -2 ** 2
+    Int d = a * b ** c
+    Int e = a ** b * c
+
+    command <<<>>>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (exponentiation_expression
+          (expression
+            (primary_expression
+              (integer_literal)))
+          (expression
+            (primary_expression
+              (integer_literal))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (exponentiation_expression
+          (expression
+            (exponentiation_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (primary_expression
+              (identifier))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (exponentiation_expression
+          (expression
+            (unary_expression
+              (expression
+                (primary_expression
+                  (integer_literal)))))
+          (expression
+            (primary_expression
+              (integer_literal))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (multiplication_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (exponentiation_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (multiplication_expression
+          (expression
+            (exponentiation_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (primary_expression
+              (identifier))))))
+    (command_block
+      (command_block_heredoc))))
