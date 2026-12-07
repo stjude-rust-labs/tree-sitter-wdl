@@ -7,9 +7,11 @@ const PREC = {
   ADD: 4,
   MUL: 5,
   UNARY: 6,
-  CALL: 7,
-  MEMBER: 8,
-  INDEX: 9,
+  // Postfix unwrap (WDL 1.4) binds tighter than any prefix or binary operator.
+  UNWRAP: 7,
+  CALL: 8,
+  MEMBER: 9,
+  INDEX: 10,
 };
 
 module.exports = grammar({
@@ -259,6 +261,8 @@ module.exports = grammar({
             /[0-9]+[eE][+-]?[0-9]+/,
             /\.[0-9]+([eE][+-]?[0-9]+)?/,
             /0[xX][0-9a-fA-F]+/,
+            /0[oO][0-7]+/,
+            /0[bB][01]+/,
             /0[0-7]+/,
             /[0-9]+/,
           ),
@@ -431,6 +435,7 @@ module.exports = grammar({
         $.addition_expression,
         $.multiplication_expression,
         $.unary_expression,
+        $.unwrap_expression,
         $.apply_expression,
         $.member_expression,
         $.index_expression,
@@ -467,6 +472,11 @@ module.exports = grammar({
 
     unary_expression: ($) =>
       prec(PREC.UNARY, seq(choice("!", "-"), $.expression)),
+
+    // Postfix unwrap (WDL 1.4): `x!`. The `!=` token always lexes as the
+    // inequality operator, so `x!=y` is `x != y`.
+    unwrap_expression: ($) =>
+      prec.left(PREC.UNWRAP, seq($.expression, "!")),
 
     apply_expression: ($) =>
       prec(
@@ -518,7 +528,18 @@ module.exports = grammar({
     right_literal: (_) => "right",
 
     integer_literal: (_) =>
-      token(choice(/0[xX][0-9a-fA-F]+/, /0[0-7]+/, /0/, /[1-9][0-9]*/)),
+      token(
+        choice(
+          /0[xX][0-9a-fA-F]+/,
+          /0[oO][0-7]+/,
+          /0[bB][01]+/,
+          // The spec does not allow legacy octal (e.g., `0755`), but it is
+          // still accepted so that older documents parse.
+          /0[0-7]+/,
+          /0/,
+          /[1-9][0-9]*/,
+        ),
+      ),
 
     float_literal: (_) =>
       token(
