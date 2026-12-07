@@ -4,10 +4,51 @@ Enum definition
 
 version 1.3
 
-enum Color {
-    Red
-    Green
-    Blue
+enum Color { Red, Green, Blue, }
+
+enum Empty {}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (enum
+    (identifier)
+    (enum_choice
+      (identifier))
+    (enum_choice
+      (identifier))
+    (enum_choice
+      (identifier)))
+  (enum
+    (identifier)))
+
+================================================================================
+Enum definition with values
+================================================================================
+
+version 1.3
+
+enum FruitColors[String] {
+    Banana = "yellow",
+    Orange = "orange",
+    Apple,
+}
+
+enum Weights[Int] { Light = 1, Heavy = 10 }
+
+enum FavoriteNumber {
+    ThreePointOh = 3,
+    FourPointOh = 4.0
+}
+
+enum Contigs[Array[String]] {
+    Canonical = ["chr1", "chr2"]
+}
+
+enum DefaultConfig {
+    Fast = { "threads": 4 }
 }
 
 --------------------------------------------------------------------------------
@@ -17,9 +58,151 @@ enum Color {
     (version_identifier))
   (enum
     (identifier)
+    (type
+      (primitive_type))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (enum_choice
+      (identifier)))
+  (enum
     (identifier)
+    (type
+      (primitive_type))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal)))))
+  (enum
     (identifier)
-    (identifier)))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal)))))
+  (enum
+    (identifier)
+    (type
+      (array_type
+        (type
+          (primitive_type))))
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (array_literal
+            (expression
+              (primary_expression
+                (string_literal
+                  (double_quoted_string
+                    (string_text_double)))))
+            (expression
+              (primary_expression
+                (string_literal
+                  (double_quoted_string
+                    (string_text_double))))))))))
+  (enum
+    (identifier)
+    (enum_choice
+      (identifier)
+      (expression
+        (primary_expression
+          (map_literal
+            (map_entry
+              (expression
+                (primary_expression
+                  (string_literal
+                    (double_quoted_string
+                      (string_text_double)))))
+              (expression
+                (primary_expression
+                  (integer_literal))))))))))
+
+================================================================================
+Enum usage
+================================================================================
+
+version 1.3
+
+enum Color { Red, Green }
+
+task t {
+    input {
+        Color c = Color.Red
+    }
+
+    command <<<>>>
+
+    output {
+        Boolean same = c == Color.Green
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (enum
+    (identifier)
+    (enum_choice
+      (identifier))
+    (enum_choice
+      (identifier)))
+  (task
+    (identifier)
+    (input_block
+      (declaration
+        (type
+          (user_type
+            (identifier)))
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (identifier)))))
+    (command_block
+      (command_block_heredoc))
+    (output_block
+      (bound_declaration
+        (type
+          (primitive_type))
+        (identifier)
+        (expression
+          (equality_expression
+            (expression
+              (primary_expression
+                (identifier)))
+            (expression
+              (member_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (identifier)))))))))
 
 ================================================================================
 Env declaration in input
