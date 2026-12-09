@@ -8,9 +8,11 @@ const PREC = {
   MUL: 5,
   EXP: 6,
   UNARY: 7,
-  CALL: 8,
-  MEMBER: 9,
-  INDEX: 10,
+  // Postfix unwrap (WDL 1.4) binds tighter than any prefix or binary operator.
+  UNWRAP: 8,
+  CALL: 9,
+  MEMBER: 10,
+  INDEX: 11,
 };
 
 module.exports = grammar({
@@ -123,10 +125,14 @@ module.exports = grammar({
       seq(
         "enum",
         $.identifier,
+        optional(seq("[", $.type, "]")),
         "{",
-        repeat($.identifier),
+        optional(seq(sep1($.enum_choice, ","), optional(","))),
         "}",
       ),
+
+    enum_choice: ($) =>
+      seq($.identifier, optional(seq("=", $.expression))),
 
     // Task
 
@@ -321,6 +327,8 @@ module.exports = grammar({
             /[0-9]+[eE][+-]?[0-9]+/,
             /\.[0-9]+([eE][+-]?[0-9]+)?/,
             /0[xX][0-9a-fA-F]+/,
+            /0[oO][0-7]+/,
+            /0[bB][01]+/,
             /0[0-7]+/,
             /[0-9]+/,
           ),
@@ -495,6 +503,7 @@ module.exports = grammar({
         $.multiplication_expression,
         $.exponentiation_expression,
         $.unary_expression,
+        $.unwrap_expression,
         $.apply_expression,
         $.member_expression,
         $.index_expression,
@@ -534,6 +543,11 @@ module.exports = grammar({
 
     unary_expression: ($) =>
       prec(PREC.UNARY, seq(choice("!", "-"), $.expression)),
+
+    // Postfix unwrap (WDL 1.4): `x!`. The `!=` token always lexes as the
+    // inequality operator, so `x!=y` is `x != y`.
+    unwrap_expression: ($) =>
+      prec.left(PREC.UNWRAP, seq($.expression, "!")),
 
     apply_expression: ($) =>
       prec(
@@ -588,7 +602,18 @@ module.exports = grammar({
     right_literal: (_) => "right",
 
     integer_literal: (_) =>
-      token(choice(/0[xX][0-9a-fA-F]+/, /0[0-7]+/, /0/, /[1-9][0-9]*/)),
+      token(
+        choice(
+          /0[xX][0-9a-fA-F]+/,
+          /0[oO][0-7]+/,
+          /0[bB][01]+/,
+          // Legacy octal (e.g., `0755`) was specified in WDL 1.0 and disallowed
+          // starting in WDL 1.1; kept here so WDL 1.0 documents still parse.
+          /0[0-7]+/,
+          /0/,
+          /[1-9][0-9]*/,
+        ),
+      ),
 
     float_literal: (_) =>
       token(

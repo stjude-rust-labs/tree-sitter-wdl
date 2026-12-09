@@ -142,6 +142,9 @@
 (enum
   (identifier) @type.definition)
 
+(enum_choice
+  (identifier) @constant)
+
 (task
   (identifier) @function.definition)
 
