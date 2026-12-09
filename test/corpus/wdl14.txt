@@ -229,3 +229,571 @@ workflow bar {
         (identifier)))
     (output_block
       (validation_block))))
+
+================================================================================
+Unwrap expression
+================================================================================
+
+version 1.4
+
+workflow w {
+    Int a = x!
+    Int b = x!!
+    Int c = (x)!
+    String d = "~{x!}"
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (primary_expression
+              (identifier))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (primary_expression
+              (parenthesized_expression
+                (expression
+                  (primary_expression
+                    (identifier)))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (double_quoted_string
+              (string_placeholder
+                (expression
+                  (unwrap_expression
+                    (expression
+                      (primary_expression
+                        (identifier)))))))))))))
+
+================================================================================
+Unwrap chained with member access, index, and call
+================================================================================
+
+version 1.4
+
+workflow w {
+    Int a = person.income!.amount
+    Int b = f(x)!
+    Int c = arr[0]!
+    Int d = a!.b[0]!
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (member_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (member_expression
+                  (expression
+                    (primary_expression
+                      (identifier)))
+                  (identifier)))))
+          (identifier))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (apply_expression
+              (identifier)
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (index_expression
+              (expression
+                (primary_expression
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (integer_literal))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unwrap_expression
+          (expression
+            (index_expression
+              (expression
+                (member_expression
+                  (expression
+                    (unwrap_expression
+                      (expression
+                        (primary_expression
+                          (identifier)))))
+                  (identifier)))
+              (expression
+                (primary_expression
+                  (integer_literal))))))))))
+
+================================================================================
+Unwrap precedence with prefix and binary operators
+================================================================================
+
+version 1.4
+
+workflow w {
+    Int a = -x!
+    Boolean b = !x!
+    Int c = a + b!
+    Int d = x! * y!
+    Int e = if c! then a! else b!
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unary_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unary_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (addition_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (multiplication_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (ternary_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier))))))))))
+
+================================================================================
+Unwrap and inequality
+================================================================================
+
+version 1.4
+
+workflow w {
+    Boolean a = x != y
+    Boolean b = x!=y
+    Boolean c = x! == y
+    Boolean d = x! != y
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (equality_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (identifier))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (equality_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (identifier))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (equality_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (primary_expression
+              (identifier))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (equality_expression
+          (expression
+            (unwrap_expression
+              (expression
+                (primary_expression
+                  (identifier)))))
+          (expression
+            (primary_expression
+              (identifier))))))))
+
+================================================================================
+Integer and float literal forms
+================================================================================
+
+version 1.4
+
+workflow w {
+    Int zero = 0
+    Int decimal = 42
+    Int hex = 0xcafe
+    Int hex_upper = 0XCAFE
+    Int octal = 0o755
+    Int octal_upper = 0O755
+    Int binary = 0b101010
+    Int binary_upper = 0B101010
+    Int legacy_octal = 0755
+    Float decimal_point = 1.0
+    Float trailing_point = 1.
+    Float leading_point = .5
+    Float exponent = 1e3
+    Float exponent_upper = 1E10
+    Float signed_exponent = 1.25e-3
+    Float trailing_point_exponent = 1.e3
+    Float leading_point_exponent = .5e+2
+    Int negative = -0x10
+    Int difference = a-1
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (integer_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (float_literal))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (unary_expression
+          (expression
+            (primary_expression
+              (integer_literal))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (addition_expression
+          (expression
+            (primary_expression
+              (identifier)))
+          (expression
+            (primary_expression
+              (integer_literal))))))))
+
+================================================================================
+Numeric literal forms in metadata
+================================================================================
+
+version 1.4
+
+task t {
+    command <<<>>>
+
+    meta {
+        zero: 0
+        decimal: 42
+        hex: 0xcafe
+        octal: 0o755
+        binary: 0B1010
+        legacy_octal: 0755
+        negative: -42
+        floats: [1.0, 1., .5, 1e3, 1.25E-3, -.5]
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (command_block
+      (command_block_heredoc))
+    (meta_block
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_number)))
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (meta_array
+            (meta_value
+              (meta_number))
+            (meta_value
+              (meta_number))
+            (meta_value
+              (meta_number))
+            (meta_value
+              (meta_number))
+            (meta_value
+              (meta_number))
+            (meta_value
+              (meta_number))))))))

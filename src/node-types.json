@@ -545,6 +545,10 @@
         {
           "type": "unary_expression",
           "named": true
+        },
+        {
+          "type": "unwrap_expression",
+          "named": true
         }
       ]
     }
@@ -1482,6 +1486,21 @@
   },
   {
     "type": "unary_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "unwrap_expression",
     "named": true,
     "fields": {},
     "children": {
