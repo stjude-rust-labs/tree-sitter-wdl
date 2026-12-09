@@ -148,3 +148,52 @@ struct Foo {
           (type
             (primitive_type))))
       (identifier))))
+
+================================================================================
+Struct with meta sections
+================================================================================
+
+version 1.2
+
+struct Person {
+    String name
+    Int age
+
+    meta {
+        description: "A person"
+    }
+
+    parameter_meta {
+        name: "The person's name"
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (struct
+    (identifier)
+    (declaration
+      (type
+        (primitive_type))
+      (identifier))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier))
+    (meta_block
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))
+    (parameter_meta_block
+      (meta_attribute
+        (identifier)
+        (meta_value
+          (string_literal
+            (double_quoted_string
+              (string_text_double))))))))

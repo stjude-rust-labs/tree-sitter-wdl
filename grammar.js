@@ -6,12 +6,13 @@ const PREC = {
   COMPARE: 3,
   ADD: 4,
   MUL: 5,
-  UNARY: 6,
+  EXP: 6,
+  UNARY: 7,
   // Postfix unwrap (WDL 1.4) binds tighter than any prefix or binary operator.
-  UNWRAP: 7,
-  CALL: 8,
-  MEMBER: 9,
-  INDEX: 10,
+  UNWRAP: 8,
+  CALL: 9,
+  MEMBER: 10,
+  INDEX: 11,
 };
 
 module.exports = grammar({
@@ -32,7 +33,9 @@ module.exports = grammar({
 
     version_identifier: (_) => /[0-9]+\.[0-9]+/,
 
-    comment: (_) => token(seq("#", /.*/)),
+    // Comments have a lower precedence than string text so that a `#` inside a
+    // string literal (e.g., `"#FF0000"`) is not lexed as a comment.
+    comment: (_) => token(prec(-2, seq("#", /.*/))),
 
     // Imports
 
@@ -112,7 +115,7 @@ module.exports = grammar({
         "struct",
         $.identifier,
         "{",
-        repeat($.declaration),
+        repeat(choice($.declaration, $.meta_block, $.parameter_meta_block)),
         "}",
       ),
 
@@ -167,7 +170,7 @@ module.exports = grammar({
             $.output_block,
             $.meta_block,
             $.parameter_meta_block,
-            $.hints_block,
+            $.workflow_hints_block,
             $.call,
             $.scatter,
             $.conditional,
@@ -200,11 +203,13 @@ module.exports = grammar({
     command_block_heredoc: ($) =>
       seq("command", "<<<", repeat(choice($.command_text_heredoc, alias($.heredoc_placeholder, $.placeholder))), ">>>"),
 
+    // Command text has a lower precedence than comments, so a `#` in a command
+    // section is still lexed as a comment.
     command_text_curly: (_) =>
-      token(prec(-1, /[^~$}]+|[~$][^{]|[~$]/)),
+      token(prec(-3, /[^~$}]+|[~$][^{]|[~$]/)),
 
     command_text_heredoc: (_) =>
-      token(prec(-1, /([^~><\\]|\\(.|\n))+|~[^{]|~|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
+      token(prec(-3, /([^~><\\]|\\(.|\n))+|~[^{]|~|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
 
     placeholder: ($) =>
       seq(choice("~{", "${"), repeat($.placeholder_option), $.expression, "}"),
@@ -232,10 +237,67 @@ module.exports = grammar({
     hints_block: ($) =>
       seq("hints", "{", repeat($.hints_attribute), "}"),
 
-    hints_attribute: ($) =>
+    hints_attribute: ($) => seq($.identifier, ":", $.expression),
+
+    // Hints-scoped literals (WDL 1.2): `hints { ... }`, `input { ... }`, and
+    // `output { ... }`. These are expression atoms (see `primary_expression`).
+    // Keys of `input` and `output` literals may be dotted.
+    hints_literal: ($) =>
+      seq(
+        "hints",
+        "{",
+        optional(seq(sep1($.object_field, ","), optional(","))),
+        "}",
+      ),
+
+    input_literal: ($) =>
+      seq(
+        "input",
+        "{",
+        optional(seq(sep1($.hints_literal_field, ","), optional(","))),
+        "}",
+      ),
+
+    output_literal: ($) =>
+      seq(
+        "output",
+        "{",
+        optional(seq(sep1($.hints_literal_field, ","), optional(","))),
+        "}",
+      ),
+
+    hints_literal_field: ($) =>
+      seq($.qualified_identifier, ":", $.expression),
+
+    // Workflow hints (WDL 1.2+) only permit literal values: no expressions and
+    // no `null`. Object items must be separated by commas.
+    workflow_hints_block: ($) =>
+      seq("hints", "{", repeat($.workflow_hints_attribute), "}"),
+
+    workflow_hints_attribute: ($) =>
+      seq($.identifier, ":", $.workflow_hints_value),
+
+    workflow_hints_value: ($) =>
       choice(
-        $.meta_attribute,
-        seq($.identifier, "{", repeat($.meta_attribute), "}"),
+        $.workflow_hints_object,
+        $.workflow_hints_array,
+        $.string_literal,
+        $.meta_number,
+        $.boolean_literal,
+      ),
+
+    workflow_hints_object: ($) =>
+      seq(
+        "{",
+        optional(seq(sep1($.workflow_hints_attribute, ","), optional(","))),
+        "}",
+      ),
+
+    workflow_hints_array: ($) =>
+      seq(
+        "[",
+        optional(seq(sep1($.workflow_hints_value, ","), optional(","))),
+        "]",
       ),
 
     meta_block: ($) =>
@@ -302,6 +364,7 @@ module.exports = grammar({
           choice(
             $.multi_line_string_text,
             $.escape_sequence,
+            $.line_continuation,
             $.string_placeholder,
           ),
         ),
@@ -309,7 +372,7 @@ module.exports = grammar({
       ),
 
     multi_line_string_text: (_) =>
-      token(prec(-1, /[^\\~$><]+|[~$][^{]|[~$]|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
+      token(prec(-1, /[^\\~$>]+|[~$]|>>?/)),
 
     // Declarations
 
@@ -438,6 +501,7 @@ module.exports = grammar({
         $.comparison_expression,
         $.addition_expression,
         $.multiplication_expression,
+        $.exponentiation_expression,
         $.unary_expression,
         $.unwrap_expression,
         $.apply_expression,
@@ -467,6 +531,9 @@ module.exports = grammar({
 
     addition_expression: ($) =>
       prec.left(PREC.ADD, seq($.expression, choice("+", "-"), $.expression)),
+
+    exponentiation_expression: ($) =>
+      prec.left(PREC.EXP, seq($.expression, "**", $.expression)),
 
     multiplication_expression: ($) =>
       prec.left(
@@ -514,6 +581,9 @@ module.exports = grammar({
         $.map_literal,
         $.pair_literal,
         $.object_literal,
+        $.hints_literal,
+        $.input_literal,
+        $.output_literal,
         $.parenthesized_expression,
       ),
 
@@ -576,10 +646,10 @@ module.exports = grammar({
       ),
 
     string_text_single: (_) =>
-      token(prec(-1, /[^'\\~$]+|[~$][^{]|[~$]/)),
+      token(prec(-1, /[^'\\~$]+|[~$]/)),
 
     string_text_double: (_) =>
-      token(prec(-1, /[^"\\~$]+|[~$][^{]|[~$]/)),
+      token(prec(-1, /[^"\\~$]+|[~$]/)),
 
     string_placeholder: ($) =>
       seq(choice("~{", "${"), repeat($.placeholder_option), $.expression, "}"),
@@ -597,6 +667,9 @@ module.exports = grammar({
           ),
         ),
       ),
+
+    // A `\` followed by a newline; only valid in multi-line strings.
+    line_continuation: (_) => token(seq("\\", /\r?\n/)),
 
     array_literal: ($) =>
       seq("[", optional(sep1($.expression, ",")), optional(","), "]"),

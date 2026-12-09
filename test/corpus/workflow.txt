@@ -192,3 +192,108 @@ workflow w {
       (qualified_identifier
         (identifier)
         (identifier)))))
+
+================================================================================
+Workflow hints
+================================================================================
+
+version 1.2
+
+workflow w {
+    hints {
+        allow_nested_inputs: true
+        params: { a: [1, 2], b: -1.5 }
+        keywords: { if: 1, object: 2, input: "x" }
+        nested: { outer: { inner: [true, "s", { k: 0x1F }] }, }
+        empty_object: {}
+        empty_array: []
+        trailing: [1, 2,]
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (workflow
+    (identifier)
+    (workflow_hints_block
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (boolean_literal)))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (workflow_hints_array
+                  (workflow_hints_value
+                    (meta_number))
+                  (workflow_hints_value
+                    (meta_number)))))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number)))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number)))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (string_literal
+                  (double_quoted_string
+                    (string_text_double))))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (workflow_hints_object
+                  (workflow_hints_attribute
+                    (identifier)
+                    (workflow_hints_value
+                      (workflow_hints_array
+                        (workflow_hints_value
+                          (boolean_literal))
+                        (workflow_hints_value
+                          (string_literal
+                            (double_quoted_string
+                              (string_text_double))))
+                        (workflow_hints_value
+                          (workflow_hints_object
+                            (workflow_hints_attribute
+                              (identifier)
+                              (workflow_hints_value
+                                (meta_number))))))))))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object)))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_array)))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_array
+            (workflow_hints_value
+              (meta_number))
+            (workflow_hints_value
+              (meta_number))))))))
