@@ -120,10 +120,14 @@ module.exports = grammar({
       seq(
         "enum",
         $.identifier,
+        optional(seq("[", $.type, "]")),
         "{",
-        repeat($.identifier),
+        optional(seq(sep1($.enum_choice, ","), optional(","))),
         "}",
       ),
+
+    enum_choice: ($) =>
+      seq($.identifier, optional(seq("=", $.expression))),
 
     // Task
 
