@@ -541,6 +541,9 @@ task t {
         hello \\
           world
     >>>
+    String c = <<<a >\
+b>>>
+    String d = <<<a >~{x}<>>>
 
     command <<<>>>
 }
@@ -561,7 +564,7 @@ task t {
           (string_literal
             (multi_line_string
               (multi_line_string_text)
-              (escape_sequence)
+              (line_continuation)
               (multi_line_string_text))))))
     (declaration
       (type
@@ -573,6 +576,33 @@ task t {
             (multi_line_string
               (multi_line_string_text)
               (escape_sequence)
+              (multi_line_string_text))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (multi_line_string_text)
+              (line_continuation)
+              (multi_line_string_text))))))
+    (declaration
+      (type
+        (primitive_type))
+      (identifier)
+      (expression
+        (primary_expression
+          (string_literal
+            (multi_line_string
+              (multi_line_string_text)
+              (multi_line_string_text)
+              (string_placeholder
+                (expression
+                  (primary_expression
+                    (identifier))))
               (multi_line_string_text))))))
     (command_block
       (command_block_heredoc))))

@@ -313,48 +313,200 @@ task t {
                 (integer_literal))))))
       (hints_attribute
         (identifier)
-        (input_literal
-          (hints_literal_field
-            (qualified_identifier
-              (identifier))
-            (hints_literal
-              (object_field
-                (identifier)
+        (expression
+          (primary_expression
+            (input_literal
+              (hints_literal_field
+                (qualified_identifier
+                  (identifier))
                 (expression
                   (primary_expression
-                    (boolean_literal))))))
-          (hints_literal_field
-            (qualified_identifier
-              (identifier)
-              (identifier))
-            (hints_literal
-              (object_field
-                (identifier)
+                    (hints_literal
+                      (object_field
+                        (identifier)
+                        (expression
+                          (primary_expression
+                            (boolean_literal))))))))
+              (hints_literal_field
+                (qualified_identifier
+                  (identifier)
+                  (identifier))
                 (expression
                   (primary_expression
-                    (integer_literal))))))))
+                    (hints_literal
+                      (object_field
+                        (identifier)
+                        (expression
+                          (primary_expression
+                            (integer_literal))))))))))))
       (hints_attribute
         (identifier)
-        (output_literal
-          (hints_literal_field
-            (qualified_identifier
-              (identifier))
+        (expression
+          (primary_expression
+            (output_literal
+              (hints_literal_field
+                (qualified_identifier
+                  (identifier))
+                (expression
+                  (primary_expression
+                    (hints_literal
+                      (object_field
+                        (identifier)
+                        (expression
+                          (primary_expression
+                            (integer_literal))))))))))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
             (hints_literal
               (object_field
                 (identifier)
                 (expression
                   (primary_expression
-                    (integer_literal))))))))
+                    (string_literal
+                      (double_quoted_string
+                        (string_text_double)))))))))))))
+
+================================================================================
+Task hints with scoped literals in expressions
+================================================================================
+
+version 1.2
+
+task t {
+    command <<<>>>
+
+    hints {
+        a: if n > 1 then hints { max_cpu: 4 } else hints { max_cpu: 2 }
+        b: [hints { max_cpu: 4 }]
+        c: if n > 1 then input { a.b: hints { x: 1 } } else input { a.b: hints { x: 2 } }
+        d: if n > 1 then output { o: hints { y: 1 } } else output {}
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (version
+    (version_identifier))
+  (task
+    (identifier)
+    (command_block
+      (command_block_heredoc))
+    (hints_block
       (hints_attribute
         (identifier)
-        (hints_literal
-          (object_field
-            (identifier)
+        (expression
+          (ternary_expression
+            (expression
+              (comparison_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (integer_literal)))))
             (expression
               (primary_expression
-                (string_literal
-                  (double_quoted_string
-                    (string_text_double)))))))))))
+                (hints_literal
+                  (object_field
+                    (identifier)
+                    (expression
+                      (primary_expression
+                        (integer_literal)))))))
+            (expression
+              (primary_expression
+                (hints_literal
+                  (object_field
+                    (identifier)
+                    (expression
+                      (primary_expression
+                        (integer_literal))))))))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (primary_expression
+            (array_literal
+              (expression
+                (primary_expression
+                  (hints_literal
+                    (object_field
+                      (identifier)
+                      (expression
+                        (primary_expression
+                          (integer_literal)))))))))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (ternary_expression
+            (expression
+              (comparison_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (integer_literal)))))
+            (expression
+              (primary_expression
+                (input_literal
+                  (hints_literal_field
+                    (qualified_identifier
+                      (identifier)
+                      (identifier))
+                    (expression
+                      (primary_expression
+                        (hints_literal
+                          (object_field
+                            (identifier)
+                            (expression
+                              (primary_expression
+                                (integer_literal)))))))))))
+            (expression
+              (primary_expression
+                (input_literal
+                  (hints_literal_field
+                    (qualified_identifier
+                      (identifier)
+                      (identifier))
+                    (expression
+                      (primary_expression
+                        (hints_literal
+                          (object_field
+                            (identifier)
+                            (expression
+                              (primary_expression
+                                (integer_literal))))))))))))))
+      (hints_attribute
+        (identifier)
+        (expression
+          (ternary_expression
+            (expression
+              (comparison_expression
+                (expression
+                  (primary_expression
+                    (identifier)))
+                (expression
+                  (primary_expression
+                    (integer_literal)))))
+            (expression
+              (primary_expression
+                (output_literal
+                  (hints_literal_field
+                    (qualified_identifier
+                      (identifier))
+                    (expression
+                      (primary_expression
+                        (hints_literal
+                          (object_field
+                            (identifier)
+                            (expression
+                              (primary_expression
+                                (integer_literal)))))))))))
+            (expression
+              (primary_expression
+                (output_literal)))))))))
 
 ================================================================================
 Keywords as keys and member names

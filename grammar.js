@@ -164,7 +164,7 @@ module.exports = grammar({
             $.output_block,
             $.meta_block,
             $.parameter_meta_block,
-            $.hints_block,
+            $.workflow_hints_block,
             $.call,
             $.scatter,
             $.conditional,
@@ -231,23 +231,11 @@ module.exports = grammar({
     hints_block: ($) =>
       seq("hints", "{", repeat($.hints_attribute), "}"),
 
-    hints_attribute: ($) =>
-      choice(
-        seq(
-          $.identifier,
-          ":",
-          choice(
-            $.expression,
-            $.hints_literal,
-            $.input_literal,
-            $.output_literal,
-          ),
-        ),
-        seq($.identifier, "{", repeat($.meta_attribute), "}"),
-      ),
+    hints_attribute: ($) => seq($.identifier, ":", $.expression),
 
     // Hints-scoped literals (WDL 1.2): `hints { ... }`, `input { ... }`, and
-    // `output { ... }`. Keys of `input` and `output` literals may be dotted.
+    // `output { ... }`. These are expression atoms (see `primary_expression`).
+    // Keys of `input` and `output` literals may be dotted.
     hints_literal: ($) =>
       seq(
         "hints",
@@ -273,10 +261,37 @@ module.exports = grammar({
       ),
 
     hints_literal_field: ($) =>
+      seq($.qualified_identifier, ":", $.expression),
+
+    // Workflow hints (WDL 1.2+) only permit literal values: no expressions and
+    // no `null`. Object items must be separated by commas.
+    workflow_hints_block: ($) =>
+      seq("hints", "{", repeat($.workflow_hints_attribute), "}"),
+
+    workflow_hints_attribute: ($) =>
+      seq($.identifier, ":", $.workflow_hints_value),
+
+    workflow_hints_value: ($) =>
+      choice(
+        $.workflow_hints_object,
+        $.workflow_hints_array,
+        $.string_literal,
+        $.meta_number,
+        $.boolean_literal,
+      ),
+
+    workflow_hints_object: ($) =>
       seq(
-        $.qualified_identifier,
-        ":",
-        choice($.expression, $.hints_literal),
+        "{",
+        optional(seq(sep1($.workflow_hints_attribute, ","), optional(","))),
+        "}",
+      ),
+
+    workflow_hints_array: ($) =>
+      seq(
+        "[",
+        optional(seq(sep1($.workflow_hints_value, ","), optional(","))),
+        "]",
       ),
 
     meta_block: ($) =>
@@ -341,6 +356,7 @@ module.exports = grammar({
           choice(
             $.multi_line_string_text,
             $.escape_sequence,
+            $.line_continuation,
             $.string_placeholder,
           ),
         ),
@@ -348,7 +364,7 @@ module.exports = grammar({
       ),
 
     multi_line_string_text: (_) =>
-      token(prec(-1, /[^\\~$><]+|[~$]|<[^<]|<<[^<]|>[^>]|>>[^>]/)),
+      token(prec(-1, /[^\\~$>]+|[~$]|>>?/)),
 
     // Declarations
 
@@ -551,6 +567,9 @@ module.exports = grammar({
         $.map_literal,
         $.pair_literal,
         $.object_literal,
+        $.hints_literal,
+        $.input_literal,
+        $.output_literal,
         $.parenthesized_expression,
       ),
 
@@ -620,10 +639,12 @@ module.exports = grammar({
             /x[0-9a-fA-F]{2}/,
             /u[0-9a-fA-F]{4}/,
             /U[0-9a-fA-F]{8}/,
-            /\r?\n/,
           ),
         ),
       ),
+
+    // A `\` followed by a newline; only valid in multi-line strings.
+    line_continuation: (_) => token(seq("\\", /\r?\n/)),
 
     array_literal: ($) =>
       seq("[", optional(sep1($.expression, ",")), optional(","), "]"),

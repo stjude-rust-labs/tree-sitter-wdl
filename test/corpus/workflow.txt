@@ -203,6 +203,11 @@ workflow w {
     hints {
         allow_nested_inputs: true
         params: { a: [1, 2], b: -1.5 }
+        keywords: { if: 1, object: 2, input: "x" }
+        nested: { outer: { inner: [true, "s", { k: 0x1F }] }, }
+        empty_object: {}
+        empty_array: []
+        trailing: [1, 2,]
     }
 }
 
@@ -213,36 +218,82 @@ workflow w {
     (version_identifier))
   (workflow
     (identifier)
-    (hints_block
-      (hints_attribute
+    (workflow_hints_block
+      (workflow_hints_attribute
         (identifier)
-        (expression
-          (primary_expression
-            (boolean_literal))))
-      (hints_attribute
+        (workflow_hints_value
+          (boolean_literal)))
+      (workflow_hints_attribute
         (identifier)
-        (expression
-          (primary_expression
-            (map_literal
-              (map_entry
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (expression
-                  (primary_expression
-                    (array_literal
-                      (expression
-                        (primary_expression
-                          (integer_literal)))
-                      (expression
-                        (primary_expression
-                          (integer_literal)))))))
-              (map_entry
-                (expression
-                  (primary_expression
-                    (identifier)))
-                (expression
-                  (unary_expression
-                    (expression
-                      (primary_expression
-                        (float_literal)))))))))))))
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (workflow_hints_array
+                  (workflow_hints_value
+                    (meta_number))
+                  (workflow_hints_value
+                    (meta_number)))))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number)))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (meta_number)))
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (string_literal
+                  (double_quoted_string
+                    (string_text_double))))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object
+            (workflow_hints_attribute
+              (identifier)
+              (workflow_hints_value
+                (workflow_hints_object
+                  (workflow_hints_attribute
+                    (identifier)
+                    (workflow_hints_value
+                      (workflow_hints_array
+                        (workflow_hints_value
+                          (boolean_literal))
+                        (workflow_hints_value
+                          (string_literal
+                            (double_quoted_string
+                              (string_text_double))))
+                        (workflow_hints_value
+                          (workflow_hints_object
+                            (workflow_hints_attribute
+                              (identifier)
+                              (workflow_hints_value
+                                (meta_number))))))))))))))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_object)))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_array)))
+      (workflow_hints_attribute
+        (identifier)
+        (workflow_hints_value
+          (workflow_hints_array
+            (workflow_hints_value
+              (meta_number))
+            (workflow_hints_value
+              (meta_number))))))))

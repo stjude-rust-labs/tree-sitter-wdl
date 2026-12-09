@@ -73,6 +73,7 @@
 (string_text_double) @string
 (multi_line_string_text) @string
 (escape_sequence) @string.escape
+(line_continuation) @string.escape
 
 ; Placeholders
 
@@ -164,6 +165,9 @@
   (identifier) @property)
 
 (hints_attribute
+  (identifier) @property)
+
+(workflow_hints_attribute
   (identifier) @property)
 
 (hints_literal_field
